@@ -1,0 +1,89 @@
+{
+  "project_name": "Himnario Cristiano Presentation App",
+  "theme": "Light",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) - Modificado para legibilidad reverente",
+  "design_philosophy": "Una interfaz administrativa móvil y limpia con un modo de presentación de contraste absoluto (Blanco y Negro) diseñado específicamente para pantallas gigantes a 40m de distancia. Sin distracciones, alta legibilidad.",
+  "colors": {
+    "background": {
+      "app": "#FAFAFA",
+      "presentation": "#FFFFFF"
+    },
+    "text": {
+      "app_primary": "#1A1A1A",
+      "app_secondary": "#525252",
+      "presentation": "#000000"
+    },
+    "accent": {
+      "primary": "#000000",
+      "surface": "#F5F5F5",
+      "border": "#E5E5E5"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "ui": "Work Sans, sans-serif",
+      "presentation": "Lora, serif"
+    },
+    "scale": {
+      "app_h1": "text-2xl font-bold tracking-tight text-[#1A1A1A]",
+      "app_body": "text-base text-[#525252]",
+      "presentation_h1": "text-[10vw] md:text-[8vw] font-bold leading-tight",
+      "presentation_body": "text-[8vw] md:text-[6vw] font-medium leading-normal",
+      "presentation_label": "text-[4vw] md:text-3xl font-bold tracking-[0.15em] uppercase text-gray-500 mb-4"
+    }
+  },
+  "components": {
+    "search_bar": {
+      "container": "sticky top-0 z-40 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#E5E5E5] p-4",
+      "input": "w-full h-14 pl-12 pr-4 text-lg rounded-2xl border border-[#E5E5E5] bg-white focus:ring-2 focus:ring-black focus:border-black shadow-sm transition-all"
+    },
+    "hymn_list": {
+      "container": "max-w-3xl mx-auto px-4 py-6",
+      "item": "flex items-center gap-4 p-4 mb-2 rounded-xl bg-white border border-[#E5E5E5] hover:border-black transition-colors cursor-pointer active:scale-[0.98]",
+      "number_badge": "flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-full bg-[#F5F5F5] font-bold text-black"
+    },
+    "presentation_view": {
+      "container": "fixed inset-0 z-50 bg-[#FFFFFF] flex flex-col items-center justify-center p-8 text-center overflow-hidden",
+      "scroll_mode_container": "fixed inset-0 z-50 bg-[#FFFFFF] overflow-y-auto p-8 text-center flex flex-col items-center pt-24 pb-24"
+    },
+    "presentation_controls": {
+      "floating_bar": "fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/80 backdrop-blur-xl px-6 py-4 rounded-full z-[60] opacity-0 hover:opacity-100 transition-opacity duration-300",
+      "tap_zones": "absolute inset-0 z-[55] flex",
+      "tap_left": "w-1/2 h-full cursor-pointer",
+      "tap_right": "w-1/2 h-full cursor-pointer"
+    }
+  },
+  "presentation_logic": {
+    "flow": "El sistema DEBE inyectar el Coro automáticamente después de cada Estrofa. Flujo: Estrofa 1 -> Coro -> Estrofa 2 -> Coro.",
+    "multiple_choruses": "Si hay un 'Coro Final' o 'Segundo Coro', se debe mostrar su respectivo nombre en la etiqueta superior.",
+    "tap_navigation": "El lado izquierdo de la pantalla retrocede, el derecho avanza. Esto es crítico para el operador que transmite desde tablet/celular."
+  },
+  "ui_copy_spanish": {
+    "search_placeholder": "Buscar por título, índice o número (ej: A3)...",
+    "project_button": "Proyectar en TV",
+    "exit": "Salir de Presentación",
+    "mode_slides": "Modo Diapositivas (Estrofas)",
+    "mode_scroll": "Modo Pergamino (Completo)",
+    "chorus_label": "CORO",
+    "stanza_label": "ESTROFA"
+  },
+  "icons_library": "lucide-react",
+  "data_testid_conventions": {
+    "search_input": "search-input",
+    "hymn_item": "hymn-list-item",
+    "project_button": "project-tv-button",
+    "tap_zone_left": "tap-zone-prev",
+    "tap_zone_right": "tap-zone-next",
+    "exit_presentation": "exit-presentation-button",
+    "presentation_slide": "presentation-slide-content",
+    "toggle_mode": "toggle-presentation-mode"
+  },
+  "instructions_to_main_agent": [
+    "Crea una aplicación SPA offline (sin backend) completamente en español.",
+    "El array de himnos debe estar embebido o en un archivo JSON local. La estructura sugerida es definir el contenido separado (estrofas y coros) y luego construir un arreglo en ejecución que intercale el coro luego de cada estrofa para cumplir con el requisito del flujo 'estrofa->coro->estrofa'.",
+    "Asegura que el modo presentación sea absoluto. DEBE forzar fondo pure white #FFFFFF y texto #000000, ignorando temas oscuros del SO.",
+    "Implementa 'lucide-react' para los iconos de la interfaz móvil.",
+    "El tamaño de la letra de proyección en TV debe ser GIGANTE (e.g., text-[8vw] y text-[6vw]). Usa Lora para el texto del himno y Work Sans para la interfaz de la app.",
+    "Las interacciones (tap izquierdo/derecho para navegar en modo presentación) son invisibles para no distraer en el TV, pero deben estar presentes y mapeadas a data-testids."
+  ]
+}
