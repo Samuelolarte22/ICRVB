@@ -1,10 +1,24 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X, ScrollText, Presentation as PresIcon } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  X,
+  ScrollText,
+  Presentation as PresIcon,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+} from 'lucide-react';
 import { fetchHymn } from '../lib/api';
 import { buildFlow } from '../lib/flow';
 
 const CHURCH_NAME = 'IGLESIA BAUTISTA REFORMADA VIDA NUEVA';
+
+const ZOOM_KEY = 'himnario.presentation.zoom';
+const ZOOM_MIN = 0.6;
+const ZOOM_MAX = 2.0;
+const ZOOM_STEP = 0.1;
 
 // Free church-interior image (warm wooden pews + cross) - used as cover background
 const COVER_BG =
@@ -17,6 +31,24 @@ export default function Presentation() {
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0); // 0 = cover; 1..flow.length = blocks
   const [mode, setMode] = useState('slides'); // 'slides' | 'scroll'
+  const [zoom, setZoom] = useState(() => {
+    const stored = parseFloat(localStorage.getItem(ZOOM_KEY) || '1');
+    return Number.isFinite(stored) && stored >= ZOOM_MIN && stored <= ZOOM_MAX ? stored : 1;
+  });
+
+  useEffect(() => {
+    localStorage.setItem(ZOOM_KEY, String(zoom));
+  }, [zoom]);
+
+  const zoomIn = useCallback(
+    () => setZoom((z) => Math.min(ZOOM_MAX, Math.round((z + ZOOM_STEP) * 10) / 10)),
+    [],
+  );
+  const zoomOut = useCallback(
+    () => setZoom((z) => Math.max(ZOOM_MIN, Math.round((z - ZOOM_STEP) * 10) / 10)),
+    [],
+  );
+  const zoomReset = useCallback(() => setZoom(1), []);
 
   useEffect(() => {
     document.body.classList.add('presenting');
@@ -45,7 +77,13 @@ export default function Presentation() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (mode !== 'slides') return;
+      if (mode !== 'slides') {
+        // Even in scroll mode, allow zoom shortcuts
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomIn(); return; }
+        if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomOut(); return; }
+        if (e.key === '0') { e.preventDefault(); zoomReset(); return; }
+        return;
+      }
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
         e.preventDefault();
         next();
@@ -54,11 +92,20 @@ export default function Presentation() {
         prev();
       } else if (e.key === 'Escape') {
         exit();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomIn();
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        zoomOut();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        zoomReset();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [next, prev, exit, mode]);
+  }, [next, prev, exit, mode, zoomIn, zoomOut, zoomReset]);
 
   if (loading || !hymn) {
     return (
@@ -78,7 +125,7 @@ export default function Presentation() {
         <CoverSlide hymn={hymn} compact />
         <div className="max-w-[1400px] mx-auto px-[6vw] py-[6vh] space-y-[8vh]">
           {flow.map((b, i) => (
-            <BlockView key={i} block={b} />
+            <BlockView key={i} block={b} zoom={zoom} />
           ))}
           <p className="text-center text-sm tracking-[0.3em] uppercase text-neutral-400 pt-8">
             {CHURCH_NAME}
@@ -92,6 +139,10 @@ export default function Presentation() {
           onNext={next}
           index={index}
           total={total}
+          zoom={zoom}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onZoomReset={zoomReset}
           hideNav
         />
       </div>
@@ -107,7 +158,7 @@ export default function Presentation() {
       {isCover ? (
         <CoverSlide hymn={hymn} />
       ) : (
-        <ContentSlide hymn={hymn} block={currentBlock} index={index} total={total} />
+        <ContentSlide hymn={hymn} block={currentBlock} index={index} total={total} zoom={zoom} />
       )}
 
       {/* Invisible tap zones for tablet/phone */}
@@ -132,6 +183,10 @@ export default function Presentation() {
         onNext={next}
         index={index}
         total={total}
+        zoom={zoom}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onZoomReset={zoomReset}
       />
     </div>
   );
@@ -185,11 +240,15 @@ function CoverSlide({ hymn, compact = false }) {
 }
 
 /* ---------- Content slide (white bg + GIANT centered text) ---------- */
-function ContentSlide({ hymn, block, index, total }) {
+function ContentSlide({ hymn, block, index, total, zoom = 1 }) {
   const isChorus = block.type === 'chorus';
   const baseLabel = isChorus ? block.label.toUpperCase() : `ESTROFA ${block.label}`;
   const label =
     block.partsTotal > 1 ? `${baseLabel} · ${block.part}/${block.partsTotal}` : baseLabel;
+  // Responsive base lyrics size: 7vw on mobile, 5.5vw on >=md. Multiplied by zoom.
+  const lyricsStyle = {
+    fontSize: `clamp(${1.5 * zoom}rem, ${7 * zoom}vw, ${10 * zoom}rem)`,
+  };
 
   return (
     <div
@@ -206,12 +265,10 @@ function ContentSlide({ hymn, block, index, total }) {
       {/* Centered text (the lyrics) */}
       <div className="flex-1 flex flex-col items-center justify-center px-[5vw] text-center overflow-hidden">
         <p
-          className={`font-serif-display font-semibold text-black leading-[1.15] whitespace-pre-line
-                     ${
-                       isChorus
-                         ? 'italic text-[7vw] md:text-[5.5vw]'
-                         : 'text-[7vw] md:text-[5.5vw]'
-                     }`}
+          className={`font-serif-display font-semibold text-black leading-[1.15] whitespace-pre-line ${
+            isChorus ? 'italic' : ''
+          }`}
+          style={lyricsStyle}
           data-testid="slide-lyrics"
         >
           {block.lines.join('\n')}
@@ -237,9 +294,12 @@ function ContentSlide({ hymn, block, index, total }) {
 }
 
 /* ---------- Block view for scroll mode ---------- */
-function BlockView({ block }) {
+function BlockView({ block, zoom = 1 }) {
   const isChorus = block.type === 'chorus';
   const label = isChorus ? block.label.toUpperCase() : `ESTROFA ${block.label}`;
+  const lyricsStyle = {
+    fontSize: `clamp(${1.25 * zoom}rem, ${5 * zoom}vw, ${7 * zoom}rem)`,
+  };
   return (
     <div className="text-center">
       <p
@@ -251,10 +311,9 @@ function BlockView({ block }) {
       </p>
       <p
         className={`font-serif-display font-semibold text-black leading-[1.18] whitespace-pre-line ${
-          isChorus
-            ? 'italic text-[5vw] md:text-[4vw]'
-            : 'text-[5vw] md:text-[4vw]'
+          isChorus ? 'italic' : ''
         }`}
+        style={lyricsStyle}
       >
         {block.lines.join('\n')}
       </p>
@@ -263,11 +322,56 @@ function BlockView({ block }) {
 }
 
 /* ---------- Floating controls ---------- */
-function Controls({ mode, setMode, exit, onPrev, onNext, index, total, hideNav }) {
+function Controls({
+  mode,
+  setMode,
+  exit,
+  onPrev,
+  onNext,
+  index,
+  total,
+  hideNav,
+  zoom = 1,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+}) {
+  const zoomPct = Math.round(zoom * 100);
   return (
     <>
       {/* Top-right small badge with controls toggle visible always but discreet */}
       <div className="absolute top-4 right-4 z-50 flex gap-2">
+        <div
+          className="flex items-center bg-black/70 backdrop-blur-sm rounded-full overflow-hidden"
+          data-testid="zoom-controls"
+        >
+          <button
+            onClick={onZoomOut}
+            data-testid="zoom-out-button"
+            disabled={zoom <= ZOOM_MIN + 0.001}
+            title="Reducir letra"
+            className="p-2 text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onZoomReset}
+            data-testid="zoom-reset-button"
+            title="Tamaño normal"
+            className="px-2 py-2 text-white text-xs font-semibold tabular-nums hover:bg-white/15 min-w-[3rem]"
+          >
+            {zoomPct}%
+          </button>
+          <button
+            onClick={onZoomIn}
+            data-testid="zoom-in-button"
+            disabled={zoom >= ZOOM_MAX - 0.001}
+            title="Aumentar letra"
+            className="p-2 text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </button>
+        </div>
         <button
           onClick={() => setMode(mode === 'slides' ? 'scroll' : 'slides')}
           data-testid="toggle-presentation-mode"
