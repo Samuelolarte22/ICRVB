@@ -20,9 +20,8 @@ const ZOOM_MIN = 0.6;
 const ZOOM_MAX = 2.0;
 const ZOOM_STEP = 0.1;
 
-// Free church-interior image (warm wooden pews + cross) - used as cover background
-const COVER_BG =
-  'https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=2400&q=80';
+// Local church-interior image (bundled in /public for offline use)
+const COVER_BG = '/cover.jpg';
 
 export default function Presentation() {
   const { id } = useParams();
