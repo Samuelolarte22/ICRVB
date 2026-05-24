@@ -2,12 +2,16 @@
 from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 import os
 import json
 import logging
 import unicodedata
+import shutil
+import threading
+from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 
 ROOT_DIR = Path(__file__).parent
@@ -15,6 +19,10 @@ load_dotenv(ROOT_DIR / '.env')
 
 # Load hymnal data once at startup
 HYMNAL_PATH = ROOT_DIR / 'hymnal.json'
+BACKUPS_DIR = ROOT_DIR / 'hymnal_backups'
+BACKUPS_DIR.mkdir(exist_ok=True)
+_FILE_LOCK = threading.Lock()
+
 with open(HYMNAL_PATH, 'r', encoding='utf-8') as _f:
     HYMNS: List[dict] = json.load(_f)
 
@@ -111,6 +119,70 @@ async def get_hymn(hymn_id: str):
     h = HYMN_BY_ID.get(hymn_id.upper())
     if not h:
         raise HTTPException(status_code=404, detail='Himno no encontrado')
+    return {
+        'id': h['id'],
+        'section': h['section'],
+        'section_name': h['section_name'],
+        'number': h['number'],
+        'title': h['title'],
+        'blocks': h['blocks'],
+        'refs': h.get('refs', []),
+    }
+
+
+# ---- Editor: update hymn ----------------------------------------------------
+
+class BlockIn(BaseModel):
+    type: Literal['stanza', 'chorus']
+    label: str = Field(..., min_length=1, max_length=40)
+    lines: List[str] = Field(default_factory=list)
+
+
+class HymnUpdate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    blocks: List[BlockIn] = Field(default_factory=list)
+
+
+def _persist_hymnal() -> None:
+    """Atomically rewrite hymnal.json, keeping a timestamped backup."""
+    # Backup current file
+    if HYMNAL_PATH.exists():
+        stamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+        shutil.copy2(HYMNAL_PATH, BACKUPS_DIR / f'hymnal_{stamp}.json')
+        # Keep only last 20 backups
+        backups = sorted(BACKUPS_DIR.glob('hymnal_*.json'))
+        for old in backups[:-20]:
+            old.unlink(missing_ok=True)
+
+    # Serialise WITHOUT the internal _norm_* fields
+    payload = []
+    for h in HYMNS:
+        payload.append({
+            k: v for k, v in h.items() if not k.startswith('_')
+        })
+    tmp = HYMNAL_PATH.with_suffix('.json.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    tmp.replace(HYMNAL_PATH)
+
+
+@api_router.put('/hymns/{hymn_id}')
+async def update_hymn(hymn_id: str, body: HymnUpdate):
+    """Update a hymn's title and blocks; persist to disk."""
+    h = HYMN_BY_ID.get(hymn_id.upper())
+    if not h:
+        raise HTTPException(status_code=404, detail='Himno no encontrado')
+
+    with _FILE_LOCK:
+        h['title'] = body.title.strip()
+        h['blocks'] = [b.model_dump() for b in body.blocks]
+        h['_norm_title'] = normalize(h['title'])
+        try:
+            _persist_hymnal()
+        except OSError as e:
+            logger.error('Failed to persist hymnal.json: %s', e)
+            raise HTTPException(status_code=500, detail='No se pudo guardar el himno')
+
     return {
         'id': h['id'],
         'section': h['section'],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Play, Music } from 'lucide-react';
+import { ChevronLeft, Play, Music, Pencil } from 'lucide-react';
 import { fetchHymn } from '../lib/api';
 import { buildFlow } from '../lib/flow';
 
@@ -61,14 +61,25 @@ export default function HymnDetail() {
               {hymn.id}. {hymn.title}
             </h1>
           </div>
-          <button
-            onClick={() => navigate(`/presentar/${hymn.id}`)}
-            data-testid="project-tv-button"
-            className="flex items-center gap-2 px-4 py-2.5 bg-black text-white rounded-full font-medium text-sm hover:bg-neutral-800 active:scale-[0.97] transition-all"
-          >
-            <Play className="h-4 w-4 fill-white" />
-            <span className="hidden sm:inline">Proyectar</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate(`/himno/${hymn.id}/editar`)}
+              data-testid="edit-hymn-button"
+              className="flex items-center gap-2 px-3 py-2.5 bg-white border border-[#E5E5E5] hover:border-black rounded-full font-medium text-sm active:scale-[0.97] transition-all"
+              title="Editar"
+            >
+              <Pencil className="h-4 w-4" />
+              <span className="hidden sm:inline">Editar</span>
+            </button>
+            <button
+              onClick={() => navigate(`/presentar/${hymn.id}`)}
+              data-testid="project-tv-button"
+              className="flex items-center gap-2 px-4 py-2.5 bg-black text-white rounded-full font-medium text-sm hover:bg-neutral-800 active:scale-[0.97] transition-all"
+            >
+              <Play className="h-4 w-4 fill-white" />
+              <span className="hidden sm:inline">Proyectar</span>
+            </button>
+          </div>
         </div>
       </header>
 

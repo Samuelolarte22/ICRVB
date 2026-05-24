@@ -22,3 +22,8 @@ export const fetchHymn = async (id) => {
   const { data } = await client.get(`/hymns/${id}`);
   return data;
 };
+
+export const updateHymn = async (id, payload) => {
+  const { data } = await client.put(`/hymns/${id}`, payload);
+  return data;
+};

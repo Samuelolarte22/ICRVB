@@ -1,0 +1,60 @@
+{
+  "summary": "Backend-only follow-up testing of new PUT /api/hymns/{id} editor endpoint. Created /app/backend/tests/test_hymnal_put.py with 14 targeted tests covering happy path, validation (422), 404, disk persistence, automatic backups, backup pruning (max 20), case-insensitive id lookup, search index refresh, UTF-8 Spanish characters, untouched-other-hymns invariant, sequential PUTs, and absence of internal/_norm_/_id leaks. All 14 new tests pass, plus all 18 pre-existing GET tests still pass (32/32 total). hymnal.json was restored to its exact pre-test state via fixture teardown.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "PUT /api/hymns/{id}",
+        "issue": "Backup filename uses second-level UTC timestamp (hymnal_%Y%m%d_%H%M%S.json). Two PUTs that complete within the same second produce the SAME backup filename, and shutil.copy2 silently overwrites the earlier one. With sub-second editing or test bursts, intermediate backups are lost. Suggest using microsecond suffix (%f) or an incremental counter."
+      },
+      {
+        "endpoint": "PUT /api/hymns/{id}",
+        "issue": "_persist_hymnal() does the disk write INSIDE the request handler (with the global _FILE_LOCK held). On large hymnals, this blocks the event loop because the function is synchronous. Consider running the write in a thread executor (run_in_executor / asyncio.to_thread) or marking the endpoint sync."
+      },
+      {
+        "endpoint": "PUT /api/hymns/{id}",
+        "issue": "HymnUpdate has no validator on blocks length — a hymn can be updated with an empty blocks list (accepted, returns 200). Probably intentional but worth confirming product requirement (no validation that at least one stanza exists)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_hymnal_put.py",
+    "/app/backend/tests/test_hymnal_api.py",
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/pytest/pytest_put_results.xml"
+  ],
+  "action_items": [
+    "Optional: change backup timestamp format in _persist_hymnal() to include microseconds (e.g. strftime('%Y%m%d_%H%M%S_%f')) so rapid successive PUTs don't overwrite each other's backups.",
+    "Optional: move logger initialization above the update_hymn definition in server.py. Currently `logger` is referenced inside update_hymn (line 183) but only defined at line 208. It works due to Python's lazy name resolution but is fragile — if the persist branch errors during module import there would be no logger.",
+    "Optional: offload synchronous disk I/O in _persist_hymnal() off the event loop via asyncio.to_thread() to avoid blocking other requests during writes.",
+    "Optional: decide if blocks=[] should be allowed (currently it is). If not, add Field(..., min_length=1) on HymnUpdate.blocks."
+  ],
+  "critical_code_review_comments": [
+    "Backup overwrite race in same second (see minor issues).",
+    "logger used before definition in module (works at runtime due to late binding, but stylistically wrong and brittle).",
+    "Disk write performed under threading.Lock inside an async endpoint blocks the event loop — fine for low concurrency but should be offloaded for production scale.",
+    "Endpoint validates Pydantic body but does not enforce non-empty blocks; consider business-rule validation.",
+    "Good: response correctly strips _norm_* internal fields and never exposes mongo _id (verified on disk and over the wire).",
+    "Good: HymnUpdate uses Literal['stanza','chorus'] and properly returns 422 on invalid block.type and empty title.",
+    "Good: case-insensitive id lookup (h.id.upper()) consistent with existing GET handler.",
+    "Good: search index (_norm_title) is correctly refreshed after PUT — verified via /api/hymns?q=... lookup of the freshly-written title."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_hymnal_put.py (new)"
+  ],
+  "success_rate": {
+    "backend": "100% (32/32 tests, including 14 new PUT tests)",
+    "frontend": "not tested (backend-only request)"
+  },
+  "test_credentials": "n/a — no auth on these endpoints",
+  "seed_data_creation": "None. All test data was written via the PUT endpoint and restored to original A2 state via fixture teardown. /app/backend/hymnal.json verified byte-equivalent for all 245 hymns vs pre-test snapshot at /tmp/hymnal_pretest_backup.json.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "PUT /api/hymns/{id} is fully working and validated. Backups directory caps at 20 (verified). hymnal.json was restored to pre-test state via the test fixture; do NOT need to restore manually. Pre-test snapshot also saved at /tmp/hymnal_pretest_backup.json. Existing GET tests in test_hymnal_api.py and new PUT tests in test_hymnal_put.py can be run together as a regression suite: `pytest /app/backend/tests/ -v`.",
+  "rca of the issue": "No blocking issues found. Minor: backup filename collision under sub-second edits (RCA: strftime resolution of seconds + shutil.copy2 overwriting same path; reproduce: call PUT twice within same UTC second and inspect /app/backend/hymnal_backups — only one new file appears. Mitigation: include microseconds in stamp)."
+}
