@@ -1,0 +1,80 @@
+# Himnario Cristiano - IGLESIA BAUTISTA REFORMADA VIDA NUEVA
+
+## Original problem statement
+Página web para una iglesia cristiana con un PDF de cientos de himnos
+(algunos con coros, otros sin). Necesidades:
+- Modo presentación para proyectar a TV (letra gigante, fondo blanco,
+  visible a ~40 m²).
+- Auto-repetición del coro: estrofa 1 → coro → estrofa 2 → coro → ...
+- Soporte para coros nombrados (Coro #1, #2, #3, Coro Final, Segundo Coro).
+- Búsqueda basada en el índice (sección + número + título).
+- Responsive (operador transmite desde celular/tablet).
+- Letra legible, fondo blanco.
+- Diseño visual inspirado en un Canva del usuario (slide de portada con
+  fondo de iglesia + panel diagonal oscuro, slides de contenido en blanco
+  con texto enorme negro centrado).
+
+## User personas
+- **Operador** (un miembro de la iglesia): usa la app desde su
+  celular/tablet para buscar un himno y proyectarlo al TV.
+- **Congregación**: ve el TV con letra gigante.
+
+## Architecture
+- **Backend** (`/app/backend/server.py`): FastAPI sirviendo
+  `hymnal.json` (245 himnos, 15 secciones). Endpoints:
+  - `GET /api/sections` → lista secciones con conteo
+  - `GET /api/hymns?q=&section=` → búsqueda + filtro
+  - `GET /api/hymns/{id}` → himno completo con bloques (estrofas/coros)
+- **Frontend** (React + Tailwind):
+  - `/` Home — buscador + chips de secciones + grilla de himnos
+  - `/himno/:id` Detalle — bloques + previsualización del orden en
+    presentación + botón "Proyectar"
+  - `/presentar/:id` Modo presentación:
+    - Portada estilo Canva (imagen de iglesia + panel oscuro diagonal con
+      sección, ID, título y nombre de iglesia)
+    - Slides de contenido (fondo blanco, texto enorme negro centrado,
+      etiqueta inferior "ESTROFA N" o "CORO", nombre de iglesia al pie)
+    - Modo "Pergamino" (himno completo con scroll)
+    - Navegación: teclado (← → Esc Space PgUp/PgDn), zonas táctiles
+      invisibles izquierda/derecha, botones flotantes discretos
+- **Parser** (`/app/data/parse_hymnal.py`): extrae el PDF a JSON estructurado.
+
+## Lógica de flujo de presentación
+- Si hay **un solo coro** (Coro / Refrán / Estribillo) → se inyecta
+  después de cada estrofa: e1 → coro → e2 → coro → ...
+- Si hay **varios coros distintos** (Coro #1, #2, #3, Final, Segundo) →
+  se mantiene el orden del PDF (cada uno tras su estrofa).
+- Estrofas largas (>6 líneas) se dividen en chunks numerados
+  (ej. "ESTROFA 1 · 1/2").
+
+## Implemented
+- Parser de PDF (245 himnos en 15 secciones).
+- API REST para sections / hymns / hymn detail.
+- Búsqueda con normalización de acentos.
+- Home con chips de secciones y grilla.
+- Detalle con previsualización del orden.
+- Modo presentación con portada al estilo Canva + slides con letra gigante.
+- Modo pergamino (scroll continuo).
+- Navegación teclado + zonas táctiles + botones.
+- Auto-split de estrofas largas para que quepan en TV.
+- Responsive (Tailwind sm/md breakpoints).
+
+## Backlog (P0/P1/P2)
+- P1: Pre-cargar datos en `localStorage` para que funcione completamente
+  offline tras la primera visita (PWA opcional).
+- P1: Tema "nocturno" SOLO para la pantalla del operador (TV siempre
+  blanca).
+- P2: Marcadores/favoritos.
+- P2: Crear "lista del servicio" (playlist de himnos).
+- P2: Vista de impresión.
+- P2: Letras grandes en detalle también (acordeón).
+
+## Decisions
+- Stack: React 19 + FastAPI + JSON estático (no requiere MongoDB).
+- Tipografía: Cormorant Garamond (serif, para portada y letra de himno)
+  + Work Sans (UI).
+- Imagen de portada: foto libre de Unsplash de interior de iglesia.
+
+## Next tasks
+- Recoger feedback del usuario sobre la portada / fuentes / tamaños.
+- Considerar PWA si el usuario lo necesita 100% offline.
