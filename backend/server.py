@@ -147,7 +147,7 @@ def _persist_hymnal() -> None:
     """Atomically rewrite hymnal.json, keeping a timestamped backup."""
     # Backup current file
     if HYMNAL_PATH.exists():
-        stamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+        stamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S_%f')
         shutil.copy2(HYMNAL_PATH, BACKUPS_DIR / f'hymnal_{stamp}.json')
         # Keep only last 20 backups
         backups = sorted(BACKUPS_DIR.glob('hymnal_*.json'))

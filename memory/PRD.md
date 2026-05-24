@@ -78,3 +78,21 @@ Página web para una iglesia cristiana con un PDF de cientos de himnos
 ## Next tasks
 - Recoger feedback del usuario sobre la portada / fuentes / tamaños.
 - Considerar PWA si el usuario lo necesita 100% offline.
+
+## Update 2026-02-XX — Modo Editor
+
+- Endpoint **PUT /api/hymns/{id}** (Pydantic validado): permite editar
+  título y bloques (estrofas/coros) y persiste a `hymnal.json` con
+  backup automático en `/app/backend/hymnal_backups/` (mantiene los
+  últimos 20).
+- Página **`/himno/:id/editar`** (HymnEditor.jsx):
+  - Editar título.
+  - Editar texto de cada bloque (textarea multilínea).
+  - Agregar / eliminar / reordenar (subir, bajar) bloques.
+  - Selector de etiqueta para coros (Coro / Coro #1-3 / Coro Final / 
+    Segundo Coro / Refrán / Estribillo).
+  - Cancelar / Guardar.
+- Botón **"Editar"** añadido al header de la página de detalle.
+- 32 backend tests pasan (14 nuevos para el PUT). Persistencia, backup,
+  validación 422, lookup case-insensitive, UTF-8, índice de búsqueda
+  refrescado tras edición — todo verificado.
