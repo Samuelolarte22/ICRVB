@@ -20,9 +20,6 @@ const ZOOM_MIN = 0.6;
 const ZOOM_MAX = 2.0;
 const ZOOM_STEP = 0.1;
 
-// Local church-interior image (bundled in /public for offline use)
-const COVER_BG = '/cover.jpg';
-
 export default function Presentation() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -191,35 +188,25 @@ export default function Presentation() {
   );
 }
 
-/* ---------- Cover slide (matches Canva: church bg + dark diagonal panel) ---------- */
+/* ---------- Cover slide (solid color, no imagery — reformed-appropriate) ---------- */
 function CoverSlide({ hymn, compact = false }) {
   return (
     <div
-      className={`relative w-full ${compact ? 'h-[60vh]' : 'h-full'} overflow-hidden bg-[#1B1410]`}
+      className={`relative w-full ${compact ? 'h-[60vh]' : 'h-full'} overflow-hidden bg-[#161310] flex flex-col justify-center`}
       data-testid="cover-slide"
     >
-      <img
-        src={COVER_BG}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-95"
-        onError={(e) => {
-          e.currentTarget.style.display = 'none';
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1B1410]/30 via-[#1B1410]/0 to-[#1B1410]/0" />
-
-      {/* Dark angled panel on the right (Canva-style) */}
+      {/* Subtle vertical accent stripe — keeps the Canva composition without imagery */}
       <div
-        className="absolute right-0 top-0 h-full w-full md:w-[68%] cover-panel
-                   flex flex-col justify-center items-start
-                   pl-[8vw] md:pl-[14vw] pr-[6vw] md:pr-[8vw] py-[8vh]"
-        style={{ backgroundColor: 'rgba(27, 20, 16, 0.94)' }}
-      >
-        <p className="font-serif-display text-white/85 italic text-[3.5vw] md:text-[2vw] leading-tight mb-[2vh]">
+        className="absolute left-0 top-0 h-full w-[6px] md:w-[10px]"
+        style={{ backgroundColor: '#8E7A52' }}
+      />
+
+      <div className="relative px-[8vw] md:px-[12vw] py-[8vh] flex flex-col items-start">
+        <p className="font-serif-display text-white/70 italic text-[3.5vw] md:text-[2vw] leading-tight mb-[2vh]">
           {hymn.section}. {hymn.section_name}
         </p>
         <div className="flex items-baseline gap-[1.5vw] mb-[1vh]">
-          <span className="font-serif-display italic text-white/70 text-[5vw] md:text-[3vw] font-medium">
+          <span className="font-serif-display italic text-white/55 text-[5vw] md:text-[3vw] font-medium">
             {hymn.id}
           </span>
         </div>
@@ -229,8 +216,8 @@ function CoverSlide({ hymn, compact = false }) {
         >
           {hymn.title}
         </h1>
-        <div className="mt-[5vh] h-px w-[12vw] bg-white/40" />
-        <p className="font-ui mt-[2vh] text-white/80 text-[2.4vw] md:text-[1.2vw] tracking-[0.25em] uppercase font-medium">
+        <div className="mt-[5vh] h-px w-[12vw]" style={{ backgroundColor: '#8E7A52' }} />
+        <p className="font-ui mt-[2vh] text-white/70 text-[2.4vw] md:text-[1.2vw] tracking-[0.25em] uppercase font-medium">
           {CHURCH_NAME}
         </p>
       </div>
