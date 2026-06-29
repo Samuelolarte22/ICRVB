@@ -610,6 +610,237 @@ async def list_sermons():
 
 
 # =========================================================================
+# BOOKSTORE (Biblioteca)
+# =========================================================================
+
+ORDERS_RECIPIENT = 'libreriabvn@gmail.com'
+
+
+class BookIn(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str = Field(default='', max_length=4000)
+    price: float = Field(..., ge=0)
+    currency: str = Field(default='COP', max_length=8)
+    category: str = Field(default='', max_length=80)
+    image: str = Field(default='', max_length=4_000_000)  # base64 data URL
+    author: str = Field(default='', max_length=200)
+    available: bool = True
+    stock: int = Field(default=0, ge=0)
+
+
+@api.get('/books')
+async def list_books(category: Optional[str] = None):
+    q = {'available': True}
+    if category:
+        q['category'] = category
+    docs = await db.books.find(q, {'_id': 0}).sort('created_at', -1).to_list(500)
+    return docs
+
+
+@api.get('/books/categories')
+async def list_book_categories():
+    cats = await db.books.distinct('category', {'available': True})
+    return [c for c in cats if c]
+
+
+@api.get('/books/{book_id}')
+async def get_book(book_id: str):
+    doc = await db.books.find_one({'book_id': book_id}, {'_id': 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail='Libro no encontrado')
+    return doc
+
+
+@api.post('/admin/books')
+async def create_book(body: BookIn, user=Depends(require_admin)):
+    doc = {
+        'book_id': f'book_{uuid.uuid4().hex[:12]}',
+        **body.model_dump(),
+        'category': body.category.strip(),
+        'created_at': datetime.now(timezone.utc).isoformat(),
+        'updated_at': datetime.now(timezone.utc).isoformat(),
+    }
+    await db.books.insert_one(dict(doc))
+    return {k: v for k, v in doc.items() if k != '_id'}
+
+
+@api.put('/admin/books/{book_id}')
+async def update_book(book_id: str, body: BookIn, user=Depends(require_admin)):
+    update = {**body.model_dump(), 'category': body.category.strip(),
+              'updated_at': datetime.now(timezone.utc).isoformat()}
+    res = await db.books.update_one({'book_id': book_id}, {'$set': update})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail='Libro no encontrado')
+    doc = await db.books.find_one({'book_id': book_id}, {'_id': 0})
+    return doc
+
+
+@api.delete('/admin/books/{book_id}')
+async def delete_book(book_id: str, user=Depends(require_admin)):
+    res = await db.books.delete_one({'book_id': book_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail='Libro no encontrado')
+    return {'ok': True}
+
+
+# ----- Orders -----
+
+class OrderItem(BaseModel):
+    book_id: str
+    title: str
+    price: float
+    quantity: int = Field(..., ge=1, le=99)
+
+
+class OrderIn(BaseModel):
+    customer_name: str = Field(..., min_length=1, max_length=200)
+    customer_email: EmailStr
+    customer_phone: str = Field(default='', max_length=40)
+    notes: str = Field(default='', max_length=1000)
+    items: List[OrderItem] = Field(..., min_length=1)
+
+
+def _format_order_text(order: dict) -> str:
+    lines = [
+        f"Nuevo pedido — Librería IBR Vida Nueva",
+        f"Pedido: {order['order_id']}",
+        f"Fecha: {order['created_at']}",
+        '',
+        f"Cliente: {order['customer_name']}",
+        f"Correo: {order['customer_email']}",
+        f"Teléfono: {order['customer_phone'] or '—'}",
+        '',
+        'Productos:',
+    ]
+    for it in order['items']:
+        lines.append(f"  · {it['quantity']} x {it['title']}  —  {it['price']:,.0f} c/u")
+    lines.append('')
+    lines.append(f"TOTAL: {order['total']:,.0f} {order['currency']}")
+    if order.get('notes'):
+        lines.append('')
+        lines.append('Notas del cliente:')
+        lines.append(order['notes'])
+    return '\n'.join(lines)
+
+
+def _format_order_html(order: dict) -> str:
+    rows = ''.join(
+        f"<tr><td style='padding:8px;border-bottom:1px solid #eee'>{it['quantity']}</td>"
+        f"<td style='padding:8px;border-bottom:1px solid #eee'>{it['title']}</td>"
+        f"<td style='padding:8px;border-bottom:1px solid #eee;text-align:right'>{it['price']:,.0f}</td></tr>"
+        for it in order['items']
+    )
+    return f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+      <h2 style="color:#2C82C9">Nuevo pedido — Librería IBR Vida Nueva</h2>
+      <p><strong>Pedido:</strong> {order['order_id']}<br>
+      <strong>Fecha:</strong> {order['created_at']}</p>
+      <h3>Cliente</h3>
+      <p>{order['customer_name']}<br>
+      <a href="mailto:{order['customer_email']}">{order['customer_email']}</a><br>
+      {order['customer_phone'] or ''}</p>
+      <h3>Productos</h3>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#F5F7FA">
+          <th style="padding:8px;text-align:left">Cant.</th>
+          <th style="padding:8px;text-align:left">Producto</th>
+          <th style="padding:8px;text-align:right">Precio</th>
+        </tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p style="text-align:right;font-size:18px;margin-top:16px">
+        <strong>TOTAL: {order['total']:,.0f} {order['currency']}</strong>
+      </p>
+      {f'<h3>Notas</h3><p>{order["notes"]}</p>' if order.get('notes') else ''}
+    </div>
+    """
+
+
+async def _send_order_email(order: dict) -> dict:
+    """Envía pedido a libreriabvn@gmail.com vía Resend si la API key existe."""
+    api_key = os.environ.get('RESEND_API_KEY', '').strip()
+    if not api_key:
+        return {'sent': False, 'reason': 'RESEND_API_KEY no configurada'}
+    from_addr = os.environ.get('RESEND_FROM', 'IBR Vida Nueva <onboarding@resend.dev>')
+    payload = {
+        'from': from_addr,
+        'to': [ORDERS_RECIPIENT],
+        'reply_to': order['customer_email'],
+        'subject': f"Pedido librería · {order['customer_name']} · {order['total']:,.0f} {order['currency']}",
+        'text': _format_order_text(order),
+        'html': _format_order_html(order),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as ac:
+            r = await ac.post('https://api.resend.com/emails',
+                              headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
+                              json=payload)
+        if r.status_code >= 400:
+            return {'sent': False, 'reason': f'Resend HTTP {r.status_code}: {r.text[:200]}'}
+        return {'sent': True, 'message_id': r.json().get('id')}
+    except Exception as e:
+        return {'sent': False, 'reason': f'Excepción: {e}'}
+
+
+@api.post('/orders')
+async def create_order(body: OrderIn):
+    # Recalculate totals against current book prices to prevent tampering
+    book_ids = [it.book_id for it in body.items]
+    books_cur = db.books.find({'book_id': {'$in': book_ids}}, {'_id': 0})
+    book_map = {b['book_id']: b async for b in books_cur}
+    items_out = []
+    total = 0.0
+    currency = 'COP'
+    for it in body.items:
+        b = book_map.get(it.book_id)
+        if not b:
+            raise HTTPException(status_code=400, detail=f'Libro {it.book_id} no encontrado')
+        price = float(b['price'])
+        items_out.append({'book_id': it.book_id, 'title': b['title'], 'price': price, 'quantity': it.quantity})
+        total += price * it.quantity
+        currency = b.get('currency', 'COP')
+
+    order = {
+        'order_id': f'ord_{uuid.uuid4().hex[:10]}',
+        'customer_name': body.customer_name.strip(),
+        'customer_email': body.customer_email,
+        'customer_phone': body.customer_phone.strip(),
+        'notes': body.notes.strip(),
+        'items': items_out,
+        'total': total,
+        'currency': currency,
+        'status': 'pending',
+        'created_at': datetime.now(timezone.utc).isoformat(),
+    }
+
+    # Try to email; never fail the order if email fails
+    email_result = await _send_order_email(order)
+    order['email'] = email_result
+    await db.orders.insert_one(dict(order))
+    logger.info('Pedido %s creado por %s · email=%s', order['order_id'], order['customer_email'], email_result)
+    return {
+        'order_id': order['order_id'],
+        'total': order['total'],
+        'currency': order['currency'],
+        'email_sent': email_result['sent'],
+    }
+
+
+@api.get('/admin/orders')
+async def list_orders(user=Depends(require_admin)):
+    docs = await db.orders.find({}, {'_id': 0}).sort('created_at', -1).to_list(500)
+    return docs
+
+
+@api.put('/admin/orders/{order_id}/status')
+async def update_order_status(order_id: str, status: Literal['pending', 'paid', 'shipped', 'cancelled'], user=Depends(require_admin)):
+    res = await db.orders.update_one({'order_id': order_id}, {'$set': {'status': status}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail='Pedido no encontrado')
+    return {'ok': True}
+
+
+# =========================================================================
 # ROOT
 # =========================================================================
 

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import Layout from '../../components/Layout';
-import { ScrollText, Palette, BookOpen, GraduationCap, FileText, Users, ChevronRight, ShieldCheck } from 'lucide-react';
+import { ScrollText, Palette, BookOpen, GraduationCap, FileText, Users, ChevronRight, ShieldCheck, Library, Receipt } from 'lucide-react';
 import { useEffect } from 'react';
 
 const CARDS = [
@@ -10,6 +10,8 @@ const CARDS = [
   { to: '/dashboard/articulos', icon: ScrollText, title: 'Artículos', desc: 'Crear y publicar artículos' },
   { to: '/dashboard/cursos', icon: GraduationCap, title: 'Cursos', desc: 'Gestionar cursos e invitaciones' },
   { to: '/dashboard/himnario', icon: BookOpen, title: 'Himnario', desc: 'Editar himnos' },
+  { to: '/dashboard/biblioteca', icon: Library, title: 'Biblioteca', desc: 'Libros en venta y categorías' },
+  { to: '/dashboard/pedidos', icon: Receipt, title: 'Pedidos', desc: 'Pedidos recibidos de la librería' },
   { to: '/dashboard/admins', icon: Users, title: 'Administradores', desc: 'Invitar y gestionar admins' },
 ];
 

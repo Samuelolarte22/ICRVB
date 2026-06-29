@@ -1,11 +1,13 @@
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
-import { LogOut, Menu, X, ShieldCheck } from 'lucide-react';
+import { useCart } from '../lib/cart';
+import { LogOut, Menu, X, ShieldCheck, ShoppingCart } from 'lucide-react';
 
 const NAV = [
   { to: '/', label: 'Inicio' },
   { to: '/himnario', label: 'Himnario' },
+  { to: '/biblioteca', label: 'Biblioteca' },
   { to: '/articulos', label: 'Artículos' },
   { to: '/cursos', label: 'Cursos' },
   { to: '/sermones', label: 'Sermones' },
@@ -13,6 +15,7 @@ const NAV = [
 
 export default function Layout({ children, hideFooter = false }) {
   const { user, logout } = useAuth();
+  const { count } = useCart();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const loc = useLocation();
@@ -52,6 +55,14 @@ export default function Layout({ children, hideFooter = false }) {
             ))}
           </nav>
           <div className="flex-1" />
+          <Link to="/carrito" data-testid="cart-link" className="relative p-2 rounded-full hover:bg-black/5" title="Carrito">
+            <ShoppingCart className="h-5 w-5" />
+            {count > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full flex items-center justify-center text-white" style={{ background: 'var(--c-primary)' }} data-testid="cart-count">
+                {count}
+              </span>
+            )}
+          </Link>
           {user ? (
             <div className="flex items-center gap-2">
               {user.role === 'admin' && (

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
 import { AuthProvider, useAuth } from './lib/auth';
+import { CartProvider } from './lib/cart';
 import { authSession } from './lib/api';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
@@ -12,6 +13,9 @@ import ArticleDetail from './pages/ArticleDetail';
 import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
 import Sermons from './pages/Sermons';
+import Bookstore from './pages/Bookstore';
+import BookDetail from './pages/BookDetail';
+import Cart from './pages/Cart';
 import Dashboard from './pages/admin/Dashboard';
 import AdminContent from './pages/admin/AdminContent';
 import AdminColors from './pages/admin/AdminColors';
@@ -22,6 +26,9 @@ import AdminCourseEditor from './pages/admin/AdminCourseEditor';
 import AdminHymnal from './pages/admin/AdminHymnal';
 import HymnEditor from './pages/HymnEditor';
 import AdminUsers from './pages/admin/AdminUsers';
+import AdminBooks from './pages/admin/AdminBooks';
+import AdminBookEditor from './pages/admin/AdminBookEditor';
+import AdminOrders from './pages/admin/AdminOrders';
 import './App.css';
 
 function AuthCallback() {
@@ -93,6 +100,9 @@ function AppRouter() {
         <Route path="/cursos" element={<Courses />} />
         <Route path="/cursos/:id" element={<CourseDetail />} />
         <Route path="/sermones" element={<Sermons />} />
+        <Route path="/biblioteca" element={<Bookstore />} />
+        <Route path="/biblioteca/:id" element={<BookDetail />} />
+        <Route path="/carrito" element={<Cart />} />
         {/* Admin */}
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/contenido" element={<AdminContent />} />
@@ -105,6 +115,10 @@ function AppRouter() {
         <Route path="/dashboard/cursos/:id" element={<AdminCourseEditor />} />
         <Route path="/dashboard/himnario" element={<AdminHymnal />} />
         <Route path="/dashboard/himnario/:id" element={<HymnEditor />} />
+        <Route path="/dashboard/biblioteca" element={<AdminBooks />} />
+        <Route path="/dashboard/biblioteca/nuevo" element={<AdminBookEditor />} />
+        <Route path="/dashboard/biblioteca/:id" element={<AdminBookEditor />} />
+        <Route path="/dashboard/pedidos" element={<AdminOrders />} />
         <Route path="/dashboard/admins" element={<AdminUsers />} />
       </Routes>
     </>
@@ -114,9 +128,11 @@ function AppRouter() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
+      <CartProvider>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   );
 }

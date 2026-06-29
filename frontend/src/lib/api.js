@@ -51,3 +51,17 @@ export const updateHymn = async (id, payload) =>
 
 // ---- Sermons ----
 export const fetchSermons = async () => (await client.get('/sermons')).data;
+
+// ---- Bookstore ----
+export const fetchBooks = async (category) =>
+  (await client.get('/books', { params: category ? { category } : {} })).data;
+export const fetchBook = async (id) => (await client.get(`/books/${id}`)).data;
+export const fetchBookCategories = async () => (await client.get('/books/categories')).data;
+export const createBook = async (payload) => (await client.post('/admin/books', payload)).data;
+export const updateBook = async (id, payload) => (await client.put(`/admin/books/${id}`, payload)).data;
+export const deleteBook = async (id) => (await client.delete(`/admin/books/${id}`)).data;
+
+export const submitOrder = async (payload) => (await client.post('/orders', payload)).data;
+export const fetchOrders = async () => (await client.get('/admin/orders')).data;
+export const updateOrderStatus = async (id, status) =>
+  (await client.put(`/admin/orders/${id}/status?status=${status}`)).data;
