@@ -30,12 +30,12 @@ export default function AdminBooks() {
           <ChevronLeft className="h-4 w-4" /> Panel
         </Link>
         <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-          <h1 className="font-serif-display text-3xl font-bold">Biblioteca</h1>
+          <h1 className="font-serif-display text-3xl font-bold">Librería</h1>
           <div className="flex gap-2">
             <Link to="/dashboard/pedidos" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold border" style={{ borderColor: 'var(--c-border)' }} data-testid="orders-link">
               <Receipt className="h-4 w-4" /> Pedidos
             </Link>
-            <Link to="/dashboard/biblioteca/nuevo" data-testid="new-book-button" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-white" style={{ background: 'var(--c-primary)' }}>
+            <Link to="/dashboard/libreria/nuevo" data-testid="new-book-button" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-white" style={{ background: 'var(--c-primary)' }}>
               <Plus className="h-4 w-4" />Nuevo libro
             </Link>
           </div>
@@ -60,7 +60,7 @@ export default function AdminBooks() {
                 <p className="text-sm font-bold mt-1">{formatPrice(b.price, b.currency)}</p>
               </div>
               <div className="flex flex-col gap-1">
-                <button onClick={() => navigate(`/dashboard/biblioteca/${b.book_id}`)} className="p-2 rounded-full hover:bg-black/5"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => navigate(`/dashboard/libreria/${b.book_id}`)} className="p-2 rounded-full hover:bg-black/5"><Pencil className="h-4 w-4" /></button>
                 <button onClick={() => onDelete(b.book_id)} className="p-2 rounded-full hover:bg-red-50 text-red-500"><Trash2 className="h-4 w-4" /></button>
               </div>
             </li>

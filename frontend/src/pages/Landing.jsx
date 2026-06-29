@@ -87,7 +87,7 @@ export default function Landing() {
       <section className="max-w-6xl mx-auto px-5 py-16 grid sm:grid-cols-2 lg:grid-cols-5 gap-4" data-testid="quick-links">
         {[
           { to: '/himnario', icon: BookOpen, title: 'Himnario', desc: '245 himnos con modo presentación' },
-          { to: '/biblioteca', icon: Library, title: 'Biblioteca', desc: 'Libros reformados en venta' },
+          { to: '/libreria', icon: Library, title: 'Librería', desc: 'Libros reformados en venta' },
           { to: '/articulos', icon: ScrollText, title: 'Artículos', desc: 'Lecturas y meditaciones' },
           { to: '/cursos', icon: GraduationCap, title: 'Cursos', desc: 'Acceso por invitación' },
           { to: '/sermones', icon: Tv, title: 'Sermones', desc: 'Predicaciones del domingo' },

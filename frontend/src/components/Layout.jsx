@@ -7,7 +7,7 @@ import { LogOut, Menu, X, ShieldCheck, ShoppingCart } from 'lucide-react';
 const NAV = [
   { to: '/', label: 'Inicio' },
   { to: '/himnario', label: 'Himnario' },
-  { to: '/biblioteca', label: 'Biblioteca' },
+  { to: '/libreria', label: 'Librería' },
   { to: '/articulos', label: 'Artículos' },
   { to: '/cursos', label: 'Cursos' },
   { to: '/sermones', label: 'Sermones' },

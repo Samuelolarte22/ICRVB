@@ -59,7 +59,7 @@ export default function AdminBookEditor() {
         stock: parseInt(form.stock) || 0,
       };
       if (editing) await updateBook(id, payload); else await createBook(payload);
-      navigate('/dashboard/biblioteca');
+      navigate('/dashboard/libreria');
     } catch (e) {
       setErr(e?.response?.data?.detail || 'Error al guardar');
     } finally { setSaving(false); }
@@ -70,8 +70,8 @@ export default function AdminBookEditor() {
   return (
     <Layout>
       <div className="max-w-3xl mx-auto px-5 py-10" data-testid="book-editor">
-        <Link to="/dashboard/biblioteca" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
-          <ChevronLeft className="h-4 w-4" /> Biblioteca
+        <Link to="/dashboard/libreria" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
+          <ChevronLeft className="h-4 w-4" /> Librería
         </Link>
         <h1 className="font-serif-display text-3xl font-bold mb-8">{editing ? 'Editar libro' : 'Nuevo libro'}</h1>
 
@@ -141,7 +141,7 @@ export default function AdminBookEditor() {
 
         <label className="flex items-center gap-2 mb-8">
           <input type="checkbox" checked={form.available} onChange={(e) => setForm({ ...form, available: e.target.checked })} data-testid="book-available-checkbox" />
-          <span className="text-sm">Disponible en la biblioteca (visible al público)</span>
+          <span className="text-sm">Disponible en la librería (visible al público)</span>
         </label>
 
         <div className="flex items-center gap-3">

@@ -10,7 +10,7 @@ const CARDS = [
   { to: '/dashboard/articulos', icon: ScrollText, title: 'Artículos', desc: 'Crear y publicar artículos' },
   { to: '/dashboard/cursos', icon: GraduationCap, title: 'Cursos', desc: 'Gestionar cursos e invitaciones' },
   { to: '/dashboard/himnario', icon: BookOpen, title: 'Himnario', desc: 'Editar himnos' },
-  { to: '/dashboard/biblioteca', icon: Library, title: 'Biblioteca', desc: 'Libros en venta y categorías' },
+  { to: '/dashboard/libreria', icon: Library, title: 'Librería', desc: 'Libros en venta y categorías' },
   { to: '/dashboard/pedidos', icon: Receipt, title: 'Pedidos', desc: 'Pedidos recibidos de la librería' },
   { to: '/dashboard/admins', icon: Users, title: 'Administradores', desc: 'Invitar y gestionar admins' },
 ];

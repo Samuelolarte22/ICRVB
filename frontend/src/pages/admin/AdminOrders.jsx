@@ -24,8 +24,8 @@ export default function AdminOrders() {
   return (
     <Layout>
       <div className="max-w-5xl mx-auto px-5 py-10" data-testid="admin-orders">
-        <Link to="/dashboard/biblioteca" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
-          <ChevronLeft className="h-4 w-4" /> Biblioteca
+        <Link to="/dashboard/libreria" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
+          <ChevronLeft className="h-4 w-4" /> Librería
         </Link>
         <h1 className="font-serif-display text-3xl font-bold mb-8">Pedidos</h1>
 

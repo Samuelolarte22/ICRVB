@@ -24,7 +24,7 @@ export default function Bookstore() {
     <Layout>
       <div className="max-w-6xl mx-auto px-5 py-12" data-testid="bookstore-page">
         <p className="text-[10px] tracking-[0.3em] uppercase font-semibold mb-2" style={{ color: 'var(--c-primary)' }}>Recursos</p>
-        <h1 className="font-serif-display text-4xl font-bold mb-2">Biblioteca</h1>
+        <h1 className="font-serif-display text-4xl font-bold mb-2">Librería</h1>
         <p className="text-sm mb-8" style={{ color: 'var(--c-text-muted)' }}>Libros y materiales reformados disponibles en la iglesia.</p>
 
         {cats.length > 0 && (
@@ -51,7 +51,7 @@ export default function Bookstore() {
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
           {filtered.map((b) => (
             <li key={b.book_id} className="group" data-testid={`book-card-${b.book_id}`}>
-              <Link to={`/biblioteca/${b.book_id}`} className="block">
+              <Link to={`/libreria/${b.book_id}`} className="block">
                 <div className="aspect-[3/4] rounded-xl overflow-hidden bg-white border" style={{ borderColor: 'var(--c-border)' }}>
                   {b.image ? (
                     <img src={b.image} alt={b.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />

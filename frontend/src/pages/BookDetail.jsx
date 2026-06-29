@@ -20,8 +20,8 @@ export default function BookDetail() {
   return (
     <Layout>
       <div className="max-w-5xl mx-auto px-5 py-10" data-testid="book-detail">
-        <Link to="/biblioteca" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
-          <ChevronLeft className="h-4 w-4" /> Biblioteca
+        <Link to="/libreria" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
+          <ChevronLeft className="h-4 w-4" /> Librería
         </Link>
         {loading && <p style={{ color: 'var(--c-text-muted)' }}>Cargando...</p>}
         {book && (

@@ -100,8 +100,8 @@ function AppRouter() {
         <Route path="/cursos" element={<Courses />} />
         <Route path="/cursos/:id" element={<CourseDetail />} />
         <Route path="/sermones" element={<Sermons />} />
-        <Route path="/biblioteca" element={<Bookstore />} />
-        <Route path="/biblioteca/:id" element={<BookDetail />} />
+        <Route path="/libreria" element={<Bookstore />} />
+        <Route path="/libreria/:id" element={<BookDetail />} />
         <Route path="/carrito" element={<Cart />} />
         {/* Admin */}
         <Route path="/dashboard" element={<Dashboard />} />
@@ -115,9 +115,9 @@ function AppRouter() {
         <Route path="/dashboard/cursos/:id" element={<AdminCourseEditor />} />
         <Route path="/dashboard/himnario" element={<AdminHymnal />} />
         <Route path="/dashboard/himnario/:id" element={<HymnEditor />} />
-        <Route path="/dashboard/biblioteca" element={<AdminBooks />} />
-        <Route path="/dashboard/biblioteca/nuevo" element={<AdminBookEditor />} />
-        <Route path="/dashboard/biblioteca/:id" element={<AdminBookEditor />} />
+        <Route path="/dashboard/libreria" element={<AdminBooks />} />
+        <Route path="/dashboard/libreria/nuevo" element={<AdminBookEditor />} />
+        <Route path="/dashboard/libreria/:id" element={<AdminBookEditor />} />
         <Route path="/dashboard/pedidos" element={<AdminOrders />} />
         <Route path="/dashboard/admins" element={<AdminUsers />} />
       </Routes>

@@ -40,13 +40,10 @@ export default function Cart() {
           </div>
           <h1 className="font-serif-display text-3xl font-bold mb-3">Pedido enviado</h1>
           <p className="text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
-            Tu pedido <strong>{confirm.order_id}</strong> fue recibido.
-            {confirm.email_sent
-              ? ' Recibirás respuesta de la librería en tu correo.'
-              : ' Te contactaremos a la brevedad.'}
+            Tu pedido fue recibido. Te contactaremos a la brevedad.
           </p>
           <p className="text-lg font-bold mb-8">{formatPrice(confirm.total, confirm.currency)}</p>
-          <Link to="/biblioteca" className="px-5 py-3 rounded-full text-sm font-semibold text-white" style={{ background: 'var(--c-primary)' }}>
+          <Link to="/libreria" className="px-5 py-3 rounded-full text-sm font-semibold text-white" style={{ background: 'var(--c-primary)' }}>
             Seguir comprando
           </Link>
         </div>
@@ -57,8 +54,8 @@ export default function Cart() {
   return (
     <Layout>
       <div className="max-w-4xl mx-auto px-5 py-10" data-testid="cart-page">
-        <Link to="/biblioteca" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
-          <ChevronLeft className="h-4 w-4" /> Biblioteca
+        <Link to="/libreria" className="inline-flex items-center gap-1 text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
+          <ChevronLeft className="h-4 w-4" /> Librería
         </Link>
         <h1 className="font-serif-display text-3xl font-bold mb-8">Carrito</h1>
 
