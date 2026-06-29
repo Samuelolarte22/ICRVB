@@ -116,3 +116,16 @@ Página web para una iglesia cristiana con un PDF de cientos de himnos
 - YouTube API key pendiente del usuario → sermones se activarán entonces.
 - Eventualmente integración con Moodle (Phase 3, no urgente).
 - CORS: revisar `CORS_ORIGINS` para producción.
+
+## Iteration 4 — Bookstore (Biblioteca)
+
+- `/biblioteca` catálogo público con filtro por categoría (chips), grilla responsive de tarjetas con portada/título/autor/precio, botón "Agregar al carrito".
+- `/biblioteca/:id` detalle con portada grande, descripción, precio destacado.
+- `/carrito` carrito con qty +/-/eliminar, formulario de checkout (nombre, correo, teléfono, notas).
+- POST /api/orders público: recalcula precios contra BD (anti-tampering), envía email a `libreriabvn@gmail.com` vía Resend (si `RESEND_API_KEY` configurada), persiste siempre la orden.
+- Admin: `/dashboard/biblioteca` CRUD libros (subida de imagen como data URL hasta 2MB, categorías sugeridas + freeform), `/dashboard/pedidos` lista de órdenes con cambio de estado y badge si email falló.
+- 29 tests backend pasan + 30 regression intactos = 59/59.
+
+### Email del pedido
+- Para activar envío real a libreriabvn@gmail.com: crear API key en <https://resend.com>, añadir `RESEND_API_KEY=...` (y opcionalmente `RESEND_FROM=...`) en `/app/backend/.env`, reiniciar backend.
+- Mientras no esté configurado: los pedidos se guardan en BD y son visibles en `/dashboard/pedidos`; el cliente ve "te contactaremos a la brevedad".
