@@ -96,3 +96,23 @@ Página web para una iglesia cristiana con un PDF de cientos de himnos
 - 32 backend tests pasan (14 nuevos para el PUT). Persistencia, backup,
   validación 422, lookup case-insensitive, UTF-8, índice de búsqueda
   refrescado tras edición — todo verificado.
+
+## Iteration 3 (2026-06-29) — Scope change to full church site
+
+### What changed
+- App is no longer just a hymnal — it's now the **IBR Vida Nueva** site.
+- Public pages: Landing (Hero, Quiénes somos, En qué creemos, Mapa, Footer), `/himnario`, `/articulos`, `/cursos`, `/sermones` (placeholder).
+- Auth: **Emergent Google Login**. First user → admin (bootstrap). Subsequent users default to `role=user`.
+- Admin panel `/dashboard`: edit Quiénes somos / En qué creemos / contacto / colores (paleta), CRUD de artículos, CRUD de cursos con invitaciones (acceso por email), edición del himnario (movida desde editor público), invitar/promover otros admins.
+- Cursos requieren auth + email en `invited_emails` (admin ve todos).
+- Sermones: módulo construido pero deshabilitado hasta que se configure YouTube API key.
+- Paleta editable en tiempo real (CSS variables) — defaults azul `#2C82C9` del logo + blanco + grises.
+- Logo `/logo.jpg` mostrado en el header y hero.
+
+### Tests
+- 30/30 backend tests pasan (auth gating, CRUD, invitaciones, paleta, persistencia).
+
+### Open items
+- YouTube API key pendiente del usuario → sermones se activarán entonces.
+- Eventualmente integración con Moodle (Phase 3, no urgente).
+- CORS: revisar `CORS_ORIGINS` para producción.
