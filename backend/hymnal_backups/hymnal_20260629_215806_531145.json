@@ -37,27 +37,45 @@
     "section_name": "LLAMADO A LA ADORACIÓN",
     "number": 2,
     "id": "A2",
-    "title": "Seq Title 4 áéí",
+    "title": "ENGRANDECIDO SEA DIOS",
     "blocks": [
-      {
-        "type": "stanza",
-        "label": "0",
-        "lines": [
-          "line 0"
-        ]
-      },
       {
         "type": "stanza",
         "label": "1",
         "lines": [
-          "line 1"
+          "Engrandecido sea Dios",
+          "En esta reunión,",
+          "En esta reunión.",
+          "Alegres, juntos a una voz:"
+        ]
+      },
+      {
+        "type": "chorus",
+        "label": "Coro",
+        "lines": [
+          "¡Dad gloria,",
+          "gloria, gloria, gloria,",
+          "dad gloria a nuestro Dios!"
         ]
       },
       {
         "type": "stanza",
         "label": "2",
         "lines": [
-          "line 2"
+          "Durante el día que pasó",
+          "La mano del Señor,",
+          "La mano del Señor.",
+          "De muchos males nos salvó:"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "3",
+        "lines": [
+          "Pues hasta aquí nos ayudó,",
+          "Y siempre proveerá,",
+          "Y siempre proveerá.",
+          "Con gratitud, placer y amor:"
         ]
       }
     ],
@@ -5532,7 +5550,7 @@
         "type": "stanza",
         "label": "3",
         "lines": [
-          "En Belén de Palestina",
+          "En Belén llegado el día",
           "el Señor Jesús nació",
           "Y después de treinta años",
           "en la cruenta cruz murió",

@@ -37,13 +37,45 @@
     "section_name": "LLAMADO A LA ADORACIÓN",
     "number": 2,
     "id": "A2",
-    "title": "Prune test 18",
+    "title": "ENGRANDECIDO SEA DIOS",
     "blocks": [
       {
         "type": "stanza",
         "label": "1",
         "lines": [
-          "x"
+          "Engrandecido sea Dios",
+          "En esta reunión,",
+          "En esta reunión.",
+          "Alegres, juntos a una voz:"
+        ]
+      },
+      {
+        "type": "chorus",
+        "label": "Coro",
+        "lines": [
+          "¡Dad gloria,",
+          "gloria, gloria, gloria,",
+          "dad gloria a nuestro Dios!"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "2",
+        "lines": [
+          "Durante el día que pasó",
+          "La mano del Señor,",
+          "La mano del Señor.",
+          "De muchos males nos salvó:"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "3",
+        "lines": [
+          "Pues hasta aquí nos ayudó,",
+          "Y siempre proveerá,",
+          "Y siempre proveerá.",
+          "Con gratitud, placer y amor:"
         ]
       }
     ],
@@ -4563,60 +4595,14 @@
     "section_name": "JESUCRISTO, NACIMIENTO, VIDA Y MUERTE",
     "number": 9,
     "id": "E9",
-    "title": "¡GLORIA! ¡GLORIA!",
+    "title": "TEST_Titulo Nuevo",
     "blocks": [
       {
         "type": "stanza",
         "label": "1",
         "lines": [
-          "¡Gloria! ¡Gloria!",
-          "A Jesús Salvador nuestro.",
-          "¡Alabadle! Cantad a Su bondad.",
-          "¡Gloria! ¡Gloria!",
-          "Todo Su pueblo escogido,",
-          "Dé honor y gloria con libertad.",
-          "Contad cómo",
-          "Él descendió del cielo.",
-          "A nacer y en vida sufrir dolor.",
-          "¡Gloria!",
-          "Con los ángeles santos del cielo,",
-          "Que a Su Nombre dan eternal loor."
-        ]
-      },
-      {
-        "type": "stanza",
-        "label": "2",
-        "lines": [
-          "¡Gloria! ¡Gloria!",
-          "A Jesús Salvador nuestro.",
-          "Por nosotros Él con la cruz cargó:",
-          "Por salvarnos",
-          "Él sufrió pena de muerte,",
-          "Del pecado Cristo nos libertó.",
-          "¡Alabadle!",
-          "¡Oh que amor tan grande!",
-          "Que nos brinda,",
-          "éste que Él nos mostró.",
-          "¡Gloria! ¡Gloria!",
-          "Todo su pueblo bendito,",
-          "Rinda gloria Al que nos rescató."
-        ]
-      },
-      {
-        "type": "stanza",
-        "label": "3",
-        "lines": [
-          "¡Gloria! ¡Gloria!",
-          "A Jesús Salvador nuestro.",
-          "¡Rey de gloria! Digno de todo es Él;",
-          "Viva y reine siglos sin fin,",
-          "Dios eterno,",
-          "Ha de ser vencida la muerte cruel.",
-          "¡Coronadle! Toda nación y pueblo,",
-          "En Su Nombre todos se postrarán,",
-          "¡Gloria! ¡Gloria!",
-          "Viene el Señor, Rey del cielo,",
-          "Majestad y honor solo a Él se dan."
+          "linea test 1",
+          "linea test 2"
         ]
       }
     ],
@@ -5518,7 +5504,7 @@
         "type": "stanza",
         "label": "3",
         "lines": [
-          "En Belén de Palestina",
+          "En Belén llegado el día",
           "el Señor Jesús nació",
           "Y después de treinta años",
           "en la cruenta cruz murió",

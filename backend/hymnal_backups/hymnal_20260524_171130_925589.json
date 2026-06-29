@@ -37,13 +37,45 @@
     "section_name": "LLAMADO A LA ADORACIÓN",
     "number": 2,
     "id": "A2",
-    "title": "Prune test 0",
+    "title": "ENGRANDECIDO SEA DIOS",
     "blocks": [
       {
         "type": "stanza",
         "label": "1",
         "lines": [
-          "x"
+          "Engrandecido sea Dios",
+          "En esta reunión,",
+          "En esta reunión.",
+          "Alegres, juntos a una voz:"
+        ]
+      },
+      {
+        "type": "chorus",
+        "label": "Coro",
+        "lines": [
+          "¡Dad gloria,",
+          "gloria, gloria, gloria,",
+          "dad gloria a nuestro Dios!"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "2",
+        "lines": [
+          "Durante el día que pasó",
+          "La mano del Señor,",
+          "La mano del Señor.",
+          "De muchos males nos salvó:"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "3",
+        "lines": [
+          "Pues hasta aquí nos ayudó,",
+          "Y siempre proveerá,",
+          "Y siempre proveerá.",
+          "Con gratitud, placer y amor:"
         ]
       }
     ],

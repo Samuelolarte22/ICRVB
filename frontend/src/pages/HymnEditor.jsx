@@ -89,7 +89,7 @@ export default function HymnEditor() {
         })),
       };
       await updateHymn(id, payload);
-      navigate(`/himno/${id}`);
+      navigate(`/dashboard/himnario`);
     } catch (e) {
       setError(e?.response?.data?.detail || e.message || 'Error al guardar');
     } finally {
@@ -120,7 +120,7 @@ export default function HymnEditor() {
       <header className="sticky top-0 z-30 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#E5E5E5]">
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
           <Link
-            to={`/himno/${id}`}
+            to={`/dashboard/himnario`}
             className="flex items-center gap-2 text-neutral-600 hover:text-black"
             data-testid="editor-cancel-button"
           >

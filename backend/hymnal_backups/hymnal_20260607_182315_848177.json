@@ -37,28 +37,45 @@
     "section_name": "LLAMADO A LA ADORACIÓN",
     "number": 2,
     "id": "A2",
-    "title": "Título de Prueba ¡Áéíóúñ?",
+    "title": "ENGRANDECIDO SEA DIOS",
     "blocks": [
       {
         "type": "stanza",
         "label": "1",
         "lines": [
-          "Primera línea de prueba",
-          "Segunda línea"
+          "Engrandecido sea Dios",
+          "En esta reunión,",
+          "En esta reunión.",
+          "Alegres, juntos a una voz:"
         ]
       },
       {
         "type": "chorus",
         "label": "Coro",
         "lines": [
-          "Coro de prueba"
+          "¡Dad gloria,",
+          "gloria, gloria, gloria,",
+          "dad gloria a nuestro Dios!"
         ]
       },
       {
         "type": "stanza",
         "label": "2",
         "lines": [
-          "Otra estrofa"
+          "Durante el día que pasó",
+          "La mano del Señor,",
+          "La mano del Señor.",
+          "De muchos males nos salvó:"
+        ]
+      },
+      {
+        "type": "stanza",
+        "label": "3",
+        "lines": [
+          "Pues hasta aquí nos ayudó,",
+          "Y siempre proveerá,",
+          "Y siempre proveerá.",
+          "Con gratitud, placer y amor:"
         ]
       }
     ],
@@ -5533,7 +5550,7 @@
         "type": "stanza",
         "label": "3",
         "lines": [
-          "En Belén de Palestina",
+          "En Belén llegado el día",
           "el Señor Jesús nació",
           "Y después de treinta años",
           "en la cruenta cruz murió",

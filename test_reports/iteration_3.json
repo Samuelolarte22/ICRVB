@@ -1,0 +1,40 @@
+{
+  "summary": "Backend-only testing of IBR Vida Nueva (auth + multi-resource expansion). Created /app/backend/tests/test_ibr_backend.py with 30 pytest cases covering: public endpoints (root, /site with reformed defaults + #2C82C9 palette, hymns sections=15, hymns list=245, hymn E9, articles, sermons disabled), auth gating (401s on /auth/me, /courses, all /admin/* mutations), simulated authenticated flow (direct insertion of users + user_sessions in MongoDB, both Cookie and Bearer auth paths), admin CRUD for articles (slug auto-generation, public visibility), courses (invitation-based access control: admin sees all, normal user sees none, invitado@test.com sees the invited course), admin user listing, invite-admin (creates pending record), site content + colors update with persistence verification + invalid hex rejection (422), and hymnal PUT /admin/hymns/E9 with rollback. Also added a bootstrap-admin logic simulation. 30/30 PASS. All TEST_ data cleaned up; site/colors restored to defaults; hymnal restored.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/invite-admin", "issue": "Email is lowercased+stripped before storage in admin_invites, but downstream lookup in auth_session uses incoming email as-is from Emergent (which is generally lowercase). Verified normalisation is consistent. Documenting for next agent."},
+      {"endpoint": "PUT /api/admin/hymns/{id}", "issue": "Carried over from iteration_2: backup filename only has seconds resolution (now uses %f microseconds in code) — verified persisted correctly in tests."},
+      {"endpoint": "GET /api/auth/me", "issue": "Expired sessions return 401 correctly, but expired session rows are never garbage-collected from user_sessions. Suggest a TTL index or cleanup task."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_ibr_backend.py",
+    "/app/test_reports/pytest/pytest_ibr_results.xml"
+  ],
+  "action_items": [
+    "Optional: add a TTL index on user_sessions.expires_at (or scheduled cleanup) so expired sessions are removed.",
+    "Optional: enforce business rules — currently a course can be created with zero lessons and an article with empty body; both succeed (probably intentional, confirm with product).",
+    "Optional: /api/admin/site PUT requires at least one field — returns 400 'Sin cambios' if body has only None values, which is correct but not documented."
+  ],
+  "critical_code_review_comments": [
+    "Good: all admin routes go through Depends(require_admin) which chains require_user → get_current_user, so the gating is consistent and centralised.",
+    "Good: cookies set httpOnly + Secure + SameSite=None with 7-day expiry, matches the Emergent OAuth playbook.",
+    "Good: bootstrap-admin rule (first user becomes admin, or admin_invites email becomes admin) is implemented in /api/auth/session L141-157 — simulated and verified.",
+    "Good: invited_emails normalised via .lower().strip() on course creation — access control then uses user['email'] which comes from Emergent (already lowercase).",
+    "Good: colors validated with regex ^#[0-9A-Fa-f]{6}$ → 422 on 'rojo' as required.",
+    "Good: _id is excluded from every response via {'_id': 0} projection — no ObjectId leaks observed.",
+    "Minor: CORSMiddleware uses allow_origins=['*'] with allow_credentials=True — browsers reject this combo. For production set CORS_ORIGINS env to the real frontend origin.",
+    "Minor: /api/articles/{slug} requires published=True so admins cannot preview drafts by slug (must use admin list with include_drafts=true and find by slug).",
+    "Minor: file-based hymnal mutation under threading.Lock inside async handler still blocks the event loop on disk write — fine for low concurrency."
+  ],
+  "updated_files": ["/app/backend/tests/test_ibr_backend.py (new)"],
+  "success_rate": {"backend": "100% (30/30)", "frontend": "not tested (backend-only request)"},
+  "test_credentials": "n/a — auth simulated by directly inserting users + user_sessions docs in MongoDB and sending session_token cookie / Bearer header. No Google flow exercised.",
+  "seed_data_creation": "Per-module fixtures insert a TEST_admin@ibr.test admin user, TEST_user@ibr.test normal user, and invitado@test.com invited user with their own session tokens. One TEST_Articulo Reforma article and one TEST_Curso Doctrinas Gracia course are created and deleted automatically. site/colors are mutated then rolled back to original values. hymnal E9 is mutated and rolled back. All cleanups verified — final mongo state: 0 TEST_ docs anywhere.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run regression with: `pytest /app/backend/tests/ -v` — pulls in test_hymnal_api.py (18), test_hymnal_put.py (14), and the new test_ibr_backend.py (30) = 62 tests. Auth is simulated via direct mongo insertion of users + user_sessions; the helper is `_insert_user_session(email, role)` returning a session_token. Use cookies={'session_token': token} OR header Authorization: Bearer <token>. CORS allow_credentials + '*' is a known prod-only issue. site/colors are singleton documents — be careful to restore on mutation.",
+  "rca of the issue": "No blocking bugs found. One temporary test failure (invite_admin lookup) was fixed in the test itself: the backend lowercases the invited email before storage, so the test query had to match the lowercase variant; not a server bug."
+}
