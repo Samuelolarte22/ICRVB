@@ -29,14 +29,14 @@ export default function Layout({ children, hideFooter = false }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--c-background)', color: 'var(--c-text)' }}>
       <header className="sticky top-0 z-40 backdrop-blur border-b" style={{ background: 'rgba(255,255,255,0.92)', borderColor: 'var(--c-border)' }}>
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-3" data-testid="brand-link">
-            <img src="/logo.jpg" alt="IBR Vida Nueva" className="w-10 h-10 rounded-full object-cover" />
-            <span className="font-serif-display text-base sm:text-lg font-semibold leading-tight hidden sm:block" style={{ color: 'var(--c-text)' }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-2 sm:gap-3">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0" data-testid="brand-link">
+            <img src="/logo.jpg" alt="IBR Vida Nueva" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover flex-shrink-0" />
+            <span className="font-serif-display text-base lg:text-lg font-semibold leading-tight hidden lg:block whitespace-nowrap" style={{ color: 'var(--c-text)' }}>
               IBR Vida Nueva
             </span>
           </Link>
-          <nav className="hidden md:flex items-center gap-1 ml-6">
+          <nav className="hidden lg:flex items-center gap-1 ml-4">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
@@ -44,7 +44,7 @@ export default function Layout({ children, hideFooter = false }) {
                 end={n.to === '/'}
                 data-testid={`nav-${n.label.toLowerCase()}`}
                 className={({ isActive }) =>
-                  `px-3 py-2 text-sm font-medium rounded-full transition-colors ${
+                  `px-3 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap ${
                     isActive ? 'text-white' : 'hover:bg-black/5'
                   }`
                 }
@@ -55,7 +55,7 @@ export default function Layout({ children, hideFooter = false }) {
             ))}
           </nav>
           <div className="flex-1" />
-          <Link to="/carrito" data-testid="cart-link" className="relative p-2 rounded-full hover:bg-black/5" title="Carrito">
+          <Link to="/carrito" data-testid="cart-link" className="relative p-2 rounded-full hover:bg-black/5 flex-shrink-0" title="Carrito">
             <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full flex items-center justify-center text-white" style={{ background: 'var(--c-primary)' }} data-testid="cart-count">
@@ -64,22 +64,23 @@ export default function Layout({ children, hideFooter = false }) {
             )}
           </Link>
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               {user.role === 'admin' && (
                 <Link
                   to="/dashboard"
                   data-testid="admin-link"
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white"
+                  className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full text-white"
                   style={{ background: 'var(--c-primary)' }}
+                  title="Panel admin"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                  <ShieldCheck className="h-4 w-4" />
                 </Link>
               )}
-              <img src={user.picture || '/logo.jpg'} alt={user.name} className="w-9 h-9 rounded-full border-2 object-cover" style={{ borderColor: 'var(--c-border)' }} />
+              <img src={user.picture || '/logo.jpg'} alt={user.name} className="w-9 h-9 rounded-full border-2 object-cover flex-shrink-0" style={{ borderColor: 'var(--c-border)' }} />
               <button
                 onClick={logout}
                 data-testid="logout-button"
-                className="hidden sm:inline-flex p-2 rounded-full hover:bg-black/5"
+                className="hidden md:inline-flex p-2 rounded-full hover:bg-black/5"
                 title="Cerrar sesión"
               >
                 <LogOut className="h-4 w-4" />
@@ -89,18 +90,18 @@ export default function Layout({ children, hideFooter = false }) {
             <button
               onClick={goLogin}
               data-testid="login-button"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-white"
+              className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-white whitespace-nowrap flex-shrink-0"
               style={{ background: 'var(--c-primary)' }}
             >
               Iniciar sesión
             </button>
           )}
-          <button onClick={() => setOpen(!open)} className="md:hidden p-2" data-testid="mobile-menu-toggle">
+          <button onClick={() => setOpen(!open)} className="lg:hidden p-2 flex-shrink-0" data-testid="mobile-menu-toggle">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
         {open && (
-          <nav className="md:hidden border-t" style={{ borderColor: 'var(--c-border)' }}>
+          <nav className="lg:hidden border-t" style={{ borderColor: 'var(--c-border)' }}>
             <div className="max-w-6xl mx-auto px-5 py-3 flex flex-col gap-1">
               {NAV.map((n) => (
                 <NavLink
